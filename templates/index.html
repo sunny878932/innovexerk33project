@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>InCraftIQ-Reports</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Select All / Deselect All for all tables
+    function toggleSelectAll(source) {
+      const checkboxes = document.querySelectorAll('input[name="tables"], input[name="scb_tables"], input[name="inverter_tables"]');
+      const groupCheckboxes = document.querySelectorAll('#selectAllSCBs, #selectAllInverters');
+      checkboxes.forEach(cb => cb.checked = source.checked);
+      groupCheckboxes.forEach(cb => cb.checked = source.checked);
+      updateCheckmarks();
+    }
+
+    // Select All for SCBs
+    function toggleSelectAllSCBs(source) {
+      const scbCheckboxes = document.querySelectorAll('input[name="scb_tables"]');
+      scbCheckboxes.forEach(cb => cb.checked = source.checked);
+      updateCheckmarks();
+    }
+
+    // Select All for Inverters
+    function toggleSelectAllInverters(source) {
+      const inverterCheckboxes = document.querySelectorAll('input[name="inverter_tables"]');
+      inverterCheckboxes.forEach(cb => cb.checked = source.checked);
+      updateCheckmarks();
+    }
+
+    // Update checkmarks visibility
+    function updateCheckmarks() {
+      const scbContainer = document.querySelector('#scbContainer');
+      const inverterContainer = document.querySelector('#inverterContainer');
+      const scbCheckboxes = document.querySelectorAll('input[name="scb_tables"]');
+      const inverterCheckboxes = document.querySelectorAll('input[name="inverter_tables"]');
+      scbContainer.classList.toggle('selected', Array.from(scbCheckboxes).some(cb => cb.checked));
+      inverterContainer.classList.toggle('selected', Array.from(inverterCheckboxes).some(cb => cb.checked));
+    }
+
+    // Handle form submission with visual feedback
+    function handleSubmit(event) {
+      event.preventDefault();
+      const form = event.target;
+      const formContainer = document.querySelector('#formContainer');
+      const submitButton = document.querySelector('#submitButton');
+      const statusMessage = document.createElement('div');
+      
+      // Disable form and show generating message
+      formContainer.classList.add('blur-sm', 'relative');
+      submitButton.disabled = true;
+      statusMessage.className = 'absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-blue-500 text-white p-4 rounded-lg shadow-lg';
+      statusMessage.textContent = 'Generating...';
+      formContainer.appendChild(statusMessage);
+
+      // Simulate backend request (replace with actual fetch call)
+      setTimeout(() => {
+        // Change to download message
+        statusMessage.className = 'absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-green-500 text-white p-4 rounded-lg shadow-lg';
+        statusMessage.textContent = 'Download Ready!';
+        
+        // Simulate form submission (replace with actual form.submit() or fetch)
+        setTimeout(() => {
+          formContainer.classList.remove('blur-sm', 'relative');
+          statusMessage.remove();
+          submitButton.disabled = false;
+          form.submit(); // Trigger actual form submission
+        }, 1000); // Show "Download Ready" for 1 second
+      }, 2000); // Simulate 2 seconds of generation
+    }
+  </script>
+  <style>
+    .selected::after {
+      content: '✓';
+      color: green;
+      font-size: 1.5rem;
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-sky-50 via-white to-blue-100 min-h-screen flex flex-col items-center p-8 font-sans">
+  <!-- Heading -->
+  <h1 class="text-4xl font-extrabold text-blue-900 drop-shadow-lg mb-8 tracking-wide">
+    ⚡ InCraftIQ-Reports
+  </h1>
+
+  <!-- Form -->
+  <form method="POST" action="/" class="w-full max-w-4xl space-y-6" id="formContainer" onsubmit="handleSubmit(event)">
+    <!-- Tables Selection -->
+    <div class="bg-white/70 backdrop-blur-lg rounded-3xl shadow-xl p-6 border border-sky-200">
+      <h3 class="text-xl font-bold text-sky-800 mb-4">📊 Select Tables</h3>
+
+      <!-- Select All -->
+      <label class="flex items-center gap-2 mb-4 bg-gradient-to-r from-blue-50 to-yellow-100 border border-yellow-300 rounded-2xl p-5 shadow-sm">
+        <input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)" class="w-5 h-5 accent-red-600">
+        <span class="font-semibold text-yellow-800">Select All Tables</span>
+      </label>
+
+      <!-- Individual Tables -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <label class="flex items-center gap-2 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-3 shadow-sm">
+          <input type="checkbox" name="tables" value="EnrgyDta1" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+          <span class="font-medium text-blue-800">ACDB MFM</span>
+        </label>
+        <label class="flex items-center gap-2 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-3 shadow-sm">
+          <input type="checkbox" name="tables" value="EnrgyDta2" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+          <span class="font-medium text-blue-800">ICR-1 MFM</span>
+        </label>
+        <label class="flex items-center gap-2 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-3 shadow-sm">
+          <input type="checkbox" name="tables" value="EnrgyDta3" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+          <span class="font-medium text-blue-800">ICR-2 MFM</span>
+        </label>
+        
+        <label class="flex items-center gap-2 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-3 shadow-sm">
+          <input type="checkbox" name="tables" value="EnrgyDta4" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+          <span class="font-medium text-blue-800">ICR-3 MFM</span>
+        </label>
+        <label class="flex items-center gap-2 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-3 shadow-sm">
+          <input type="checkbox" name="tables" value="EnrgyDta5" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+          <span class="font-medium text-blue-800">MCR MFM OUT</span>
+        </label>
+        <label class="flex items-center gap-2 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-3 shadow-sm">
+          <input type="checkbox" name="tables" value="EnrgyDta6" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+          <span class="font-medium text-blue-800">Daily Generate Report</span>
+        </label>
+        <label class="flex items-center gap-2 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-3 shadow-sm">
+          <input type="checkbox" name="tables" value="EnrgyDta19" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+          <span class="font-medium text-blue-800">Weather Report</span>
+        </label>
+        <label class="flex items-center gap-2 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-3 shadow-sm">
+          <input type="checkbox" name="tables" value="EnrgyDta20" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+          <span class="font-medium text-blue-800">Total Report</span>
+        </label>
+        <!-- <label class="flex items-center gap-2 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-3 shadow-sm">
+          <input type="checkbox" name="tables" value="SY_CRP_Data" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+          <span class="font-medium text-blue-800">SY_CRP Report</span>
+        </label>
+        <label class="flex items-center gap-2 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-3 shadow-sm">
+          <input type="checkbox" name="tables" value="EnrgyDta21" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+          <span class="font-medium text-blue-800">Demo Report</span>
+        </label> -->
+
+        <!-- SCB Selection -->
+        <div class="flex flex-col gap-2 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-3 shadow-sm relative" id="scbContainer">
+          <label class="flex items-center gap-2">
+            <input type="checkbox" id="selectAllSCBs" onclick="toggleSelectAllSCBs(this)" class="w-5 h-5 accent-sky-600">
+            <span class="font-medium text-blue-800">Select All SCBs</span>
+          </label>
+          <div class="max-h-40 overflow-y-auto border-t border-sky-300 pt-2">
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="scb_tables" value="SCB1" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">SCB-1</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="scb_tables" value="SCB2" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">SCB-2</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="scb_tables" value="SCB3" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">SCB-3</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="scb_tables" value="SCB4" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">SCB-4</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="scb_tables" value="SCB5" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">SCB-5</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="scb_tables" value="SCB6" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">SCB-6</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="scb_tables" value="SCB7" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">SCB-7</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="scb_tables" value="SCB8" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">SCB-8</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="scb_tables" value="SCB9" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">SCB-9</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="scb_tables" value="SCB10" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">SCB-10</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="scb_tables" value="SCB11" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">SCB-11</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="scb_tables" value="SCB12" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">SCB-12</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Inverter Selection -->
+        <div class="flex flex-col gap-2 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-3 shadow-sm relative" id="inverterContainer">
+          <label class="flex items-center gap-2">
+            <input type="checkbox" id="selectAllInverters" onclick="toggleSelectAllInverters(this)" class="w-5 h-5 accent-sky-600">
+            <span class="font-medium text-blue-800">Select All Inverters</span>
+          </label>
+          <div class="max-h-40 overflow-y-auto border-t border-sky-300 pt-2">
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="inverter_tables" value="EnrgyDta7" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">INVERTER -1</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="inverter_tables" value="EnrgyDta8" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">INVERTER -2</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="inverter_tables" value="EnrgyDta9" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">INVERTER -3</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="inverter_tables" value="EnrgyDta10" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">INVERTER -4</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="inverter_tables" value="EnrgyDta11" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">INVERTER -5</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="inverter_tables" value="EnrgyDta12" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">INVERTER -6</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="inverter_tables" value="EnrgyDta13" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">INVERTER -7</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="inverter_tables" value="EnrgyDta14" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">INVERTER -8</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="inverter_tables" value="EnrgyDta15" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">INVERTER -9</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="inverter_tables" value="EnrgyDta16" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">INVERTER -10</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="inverter_tables" value="EnrgyDta17" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">INVERTER -11</span>
+            </label>
+            <label class="flex items-center gap-2 p-1">
+              <input type="checkbox" name="inverter_tables" value="EnrgyDta18" class="w-5 h-5 accent-sky-600" onchange="updateCheckmarks()">
+              <span class="text-blue-800">INVERTER -12</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Date Range -->
+    <div class="bg-white/70 backdrop-blur-lg rounded-3xl shadow-xl p-6 border border-sky-200">
+      <h3 class="text-xl font-bold text-sky-800 mb-4">📅 Date Range</h3>
+      <div class="grid sm:grid-cols-2 gap-6">
+        <div>
+          <label class="block mb-1 font-medium text-sky-700">Start Date</label>
+          <input type="date" name="start_date" class="w-full p-3 rounded-2xl border border-sky-300 focus:ring-2 focus:ring-sky-500 outline-none transition">
+        </div>
+        <div>
+          <label class="block mb-1 font-medium text-sky-700">End Date</label>
+          <input type="date" name="end_date" class="w-full p-3 rounded-2xl border border-sky-300 focus:ring-2 focus:ring-sky-500 outline-none transition">
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="flex justify-center">
+      <button type="submit" id="submitButton" class="px-10 py-3 bg-gradient-to-r from-blue-600 to-sky-500 text-white font-bold rounded-full shadow-lg hover:scale-110 hover:shadow-sky-300 transition transform duration-300">
+        🚀 Generate & Download Reports
+      </button>
+    </div>
+  </form>
+
+  <!-- Footer -->
+  <footer class="mt-12 text-sm text-blue-800 opacity-80">
+    Developed with ⚡ InCraftIQ-Reports powered by Innovexer TechCraft Pvt Ltd.
+  </footer>
+</body>
+</html>
